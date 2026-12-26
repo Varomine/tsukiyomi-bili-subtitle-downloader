@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSUKIYOMI</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Command Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="5" fill="#14161B" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+          <circle cx="12" cy="10.2" r="5.6" fill="#E54D2E"/>
+          <rect x="4.8" y="13.1" width="14.4" height="3.2" fill="#14161B"/>
+          <rect x="6" y="14" width="12" height="1.7" rx="0.85" fill="#F0F2F5"/>
+          <rect x="8.2" y="17.1" width="7.6" height="1.6" rx="0.8" fill="#F0F2F5"/>
+        </svg>
+        <span class="brand-name">TSUKIYOMI</span>
+      </div>
+
+      <form id="search-form" class="command-bar" autocomplete="off">
+        <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7.25" cy="7.25" r="4.75" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10.9 10.9 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          spellcheck="false"
+          placeholder="ค้นหาชื่ออนิเมะ (เช่น Frieren, k-on) หรือวางลิงก์ bilibili.tv..."
+        />
+        <kbd class="kbd-hint">Ctrl K</kbd>
+        <button id="search-btn" type="submit" class="btn-subtle">ค้นหา</button>
+      </form>
+
+      <div class="topbar-actions">
+        <button id="settings-btn" type="button" class="icon-btn" title="ตั้งค่า">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6.6 2.1h2.8l.4 1.6c.4.1.7.3 1 .5l1.5-.6 1.4 2.4-1.1 1.1c.1.3.1.6.1.9s0 .6-.1.9l1.1 1.1-1.4 2.4-1.5-.6c-.3.2-.6.4-1 .5l-.4 1.6H6.6l-.4-1.6c-.4-.1-.7-.3-1-.5l-1.5.6-1.4-2.4 1.1-1.1c-.1-.3-.1-.6-.1-.9s0-.6.1-.9L2.3 6l1.4-2.4 1.5.6c.3-.2.6-.4 1-.5l.4-1.6Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+            <circle cx="8" cy="8" r="2.1" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
+          <span id="cookie-dot" class="cookie-dot" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Master-Detail Workspace -->
+    <main class="workspace">
+      <!-- Left Rail: Search Results -->
+      <aside class="rail">
+        <div class="rail-header">
+          <span class="section-label">CATALOG</span>
+          <span id="result-count" class="mono muted">0</span>
+        </div>
+
+        <div id="results-list" class="results-list"></div>
+      </aside>
+
+      <!-- Right Stage: Season Detail & Episode Extractor -->
+      <section class="stage">
+        <!-- Idle State -->
+        <div id="stage-empty" class="stage-empty">
+          <div class="empty-inner">
+            <div class="empty-kicker">BILIBILI GLOBAL / SEA ENGINE</div>
+            <h1 class="empty-heading">เลือกอนิเมะเพื่อดึงไฟล์ซับไตเติล</h1>
+            <p class="empty-body">
+              ค้นหาชื่อเรื่องจากแถบด้านบน หรือวางลิงก์ <code>bilibili.tv/th/play/...</code> ได้ทันที
+              รองรับไฟล์ต้นฉบับ <code>ASS</code>, แปลง <code>JSON → ASS/SRT</code> และบันทึกเป็น <code>ZIP</code> หรือโฟลเดอร์แยกตอน
+            </p>
+            <div class="empty-shortcuts">
+              <span><kbd>Ctrl K</kbd> โฟกัสช่องค้นหา</span>
+              <span><kbd>↑</kbd> <kbd>↓</kbd> เลื่อนรายการ</span>
+              <span><kbd>Enter</kbd> โหลดรายละเอียด</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="stage-loading" class="stage-empty hidden">
+          <div class="loader-row">
+            <span class="loader-bar"></span>
+            <span id="stage-loading-text" class="muted">กำลังดึงข้อมูลซีซันและรายการตอน...</span>
+          </div>
+        </div>
+
+        <!-- Loaded Detail Workspace -->
+        <div id="stage-detail" class="stage-detail hidden">
+          <!-- Hero Band -->
+          <div class="hero">
+            <div id="hero-backdrop" class="hero-backdrop"></div>
+            <div class="hero-content">
+              <div class="poster-frame">
+                <img id="detail-cover" referrerpolicy="no-referrer" alt="" />
+              </div>
+              <div class="hero-meta">
+                <div class="meta-kicker">
+                  <span id="detail-id" class="mono">ID —</span>
+                  <span class="meta-dot">·</span>
+                  <span id="detail-ep-badge" class="mono">— EPISODES</span>
+                  <span id="detail-status-wrap" class="hidden"><span class="meta-dot">·</span> <span id="detail-status"></span></span>
+                  <span id="detail-views-wrap" class="hidden"><span class="meta-dot">·</span> <span id="detail-views"></span></span>
+                </div>
+                <h1 id="detail-title" class="hero-title">—</h1>
+                <p id="detail-desc" class="hero-desc"></p>
+                <div class="hero-links">
+                  <button id="open-bili-btn" type="button" class="text-link">เปิดหน้าเรื่องบน bilibili.tv ↗</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extraction Controls Strip -->
+          <div class="control-strip">
+            <div class="control-group">
+              <label class="control-label" for="lang-select">LANGUAGE</label>
+              <select id="lang-select" class="select-input"></select>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">FORMAT</span>
+              <div class="segmented" role="radiogroup" aria-label="Subtitle format">
+                <button type="button" class="seg-btn active" data-fmt="ass">ASS</button>
+                <button type="button" class="seg-btn" data-fmt="srt">SRT</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">OUTPUT</span>
+              <div class="segmented" role="radiogroup" aria-label="Output mode">
+                <button type="button" class="seg-btn active" data-out="zip">ZIP</button>
+                <button type="button" class="seg-btn" data-out="folder">Folder</button>
+              </div>
+            </div>
+
+            <div class="control-spacer"></div>
+
+            <button id="extract-btn" type="button" class="btn-primary">
+              <span id="extract-btn-label">ดาวน์โหลดซับ</span>
+            </button>
+          </div>
+
+          <!-- Episode Table -->
+          <div class="table-wrap">
+            <div class="ep-head">
+              <label class="cb-wrap">
+                <input id="select-all-cb" type="checkbox" checked />
+                <span class="cb-box"></span>
+              </label>
+              <span class="col-num">#</span>
+              <span class="col-title">EPISODE</span>
+              <span class="col-state">STATUS</span>
+            </div>
+            <div id="episode-list" class="ep-body"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div id="progress-track" class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div class="status-left">
+        <span id="status-dot" class="status-dot"></span>
+        <span id="status-text" class="status-text">พร้อมใช้งาน</span>
+      </div>
+      <div class="status-right">
+        <button id="open-output-btn" type="button" class="text-link hidden">เปิดตำแหน่งไฟล์ ↗</button>
+        <div id="user-chip" class="user-chip">
+          <img id="user-avatar" class="user-avatar hidden" referrerpolicy="no-referrer" alt="" />
+          <span id="cookie-label" class="user-name mono muted">Guest</span>
+          <span id="user-vip-tag" class="tag-mono vip-tag hidden">VIP</span>
+        </div>
+        <span class="meta-dot">·</span>
+        <span id="app-version" class="mono muted">v1.0.0</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Sheet (Default Path & SESSDATA) -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="section-label">PREFERENCES</div>
+          <h2 id="settings-title" class="modal-title">ตั้งค่าโปรแกรม</h2>
+        </div>
+        <button id="settings-close" type="button" class="icon-btn" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-section">
+          <label class="control-label" for="default-path-input">DEFAULT OUTPUT PATH</label>
+          <p class="modal-desc">
+            กำหนดโฟลเดอร์ปลายทางอัตโนมัติ เวลาโหลดซับจะบันทึกลงโฟลเดอร์นี้ทันที (หากเว้นว่างไว้จะเปิดหน้าต่างให้เลือกทุกครั้ง)
+          </p>
+          <div class="path-row">
+            <input
+              id="default-path-input"
+              type="text"
+              class="text-input mono"
+              placeholder="เว้นว่างไว้เพื่อเลือกโฟลเดอร์เองทุกครั้ง"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="browse-path-btn" type="button" class="btn-secondary">เลือก…</button>
+          </div>
+        </div>
+
+        <div class="setting-divider"></div>
+
+        <div class="setting-section">
+          <label class="control-label" for="sessdata-input">BILIBILI SESSDATA COOKIE</label>
+          <p class="modal-desc">
+            ไม่จำเป็นต้องใส่สำหรับอนิเมะทั่วไป — ใส่เฉพาะกรณีต้องการดึงตอนที่ติดล็อก VIP หรือต้องล็อกอิน
+          </p>
+          <input
+            id="sessdata-input"
+            type="password"
+            class="text-input mono"
+            placeholder="เว้นว่างไว้เพื่อใช้งานแบบ Guest"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="settings-clear" type="button" class="btn-secondary modal-action-btn">ล้างค่า</button>
+        <button id="settings-save" type="button" class="btn-primary modal-action-btn">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
