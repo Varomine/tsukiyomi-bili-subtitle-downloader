@@ -1,4 +1,4 @@
-# TSUKIYOMI
+# ![TSUKIYOMI](https://i.ibb.co/9HfGKHsm/Screenshot-2026-12-27-104729.png)
 
 โปรแกรมเดสก์ท็อปขนาดเล็กที่เขียนด้วย **Rust** สำหรับค้นหาอนิเมะและดึงไฟล์ซับไตเติลจาก **Bilibili (Global / SEA — `bilibili.tv`)** รองรับทั้ง **Windows** และ **macOS**
 
