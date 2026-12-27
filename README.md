@@ -9,7 +9,7 @@
 ---
 
 ## Preview
-![img](https://i.ibb.co/9HfGKHsm/Screenshot-2026-12-27-104729.png)
+![img](https://i.ibb.co/Mkj9wkMy/Screenshot-2026-12-27-104729.png)
 
 ---
 
