@@ -1,4 +1,8 @@
-# TSUKIYOMI
+<h1>
+  <img src="https://i.ibb.co/8Js6frX/icon-128x128-2x.png" alt="TSUKIYOMI Logo" width="54" height="54" align="absmiddle" />
+  &nbsp;TSUKIYOMI
+</h1>
+
 
 โปรแกรมเดสก์ท็อปขนาดเล็กที่เขียนด้วย **Rust** สำหรับค้นหาอนิเมะและดึงไฟล์ซับไตเติลจาก **Bilibili (Global / SEA — `bilibili.tv`)** รองรับทั้ง **Windows** และ **macOS**
 
