@@ -1,10 +1,15 @@
-# ![TSUKIYOMI](https://i.ibb.co/9HfGKHsm/Screenshot-2026-12-27-104729.png)
+# TSUKIYOMI
 
 โปรแกรมเดสก์ท็อปขนาดเล็กที่เขียนด้วย **Rust** สำหรับค้นหาอนิเมะและดึงไฟล์ซับไตเติลจาก **Bilibili (Global / SEA — `bilibili.tv`)** รองรับทั้ง **Windows** และ **macOS**
 
 ![Rust](https://img.shields.io/badge/Rust-2021-E54D2E?style=flat-square&logo=rust&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-15171C?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3DD68C?style=flat-square)
+
+---
+
+## Preview
+![img](https://i.ibb.co/9HfGKHsm/Screenshot-2026-12-27-104729.png)
 
 ---
 
